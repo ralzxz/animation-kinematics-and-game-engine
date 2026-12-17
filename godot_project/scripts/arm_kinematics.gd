@@ -18,6 +18,7 @@ extends Node3D
 var _shoulder_mesh: MeshInstance3D
 var _elbow_mesh: MeshInstance3D
 var _target_mesh: MeshInstance3D
+var _readout_label: Label3D
 var _use_ik := false
 
 
@@ -35,7 +36,17 @@ func _ready() -> void:
 	_target_mesh.position = ik_target
 	add_child(_target_mesh)
 
+	_readout_label = Label3D.new()
+	_readout_label.position = Vector3(1.8, 4.4, 0.0)
+	_readout_label.font_size = 42
+	_readout_label.pixel_size = 0.008
+	_readout_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_readout_label.outline_size = 6
+	add_child(_readout_label)
+
 	_apply_fk(shoulder_angle_deg, elbow_angle_deg)
+	if not Engine.is_editor_hint():
+		_print_personal_three_bone_fk()
 
 
 func _make_bone(length: float, color: Color) -> MeshInstance3D:
@@ -54,16 +65,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return  # the Space toggle is for the running game, not the editor
 	if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
-		_use_ik = not _use_ik
-		if _use_ik:
-			var angles := solve_two_bone_ik(shoulder_length, elbow_length, Vector2(ik_target.x, ik_target.y))
-			_apply_fk(angles.x, angles.y)
-		else:
-			_apply_fk(shoulder_angle_deg, elbow_angle_deg)
+		toggle_fk_ik()
+
+
+func toggle_fk_ik() -> void:
+	_use_ik = not _use_ik
+	if _use_ik:
+		var angles := solve_two_bone_ik(shoulder_length, elbow_length, Vector2(ik_target.x, ik_target.y))
+		_apply_fk(angles.x, angles.y, true)
+	else:
+		_apply_fk(shoulder_angle_deg, elbow_angle_deg, false)
 
 
 ## Same convention as fk.py: local_angle is relative to the parent link.
-func _apply_fk(local_angle_1_deg: float, local_angle_2_deg: float) -> void:
+func _apply_fk(local_angle_1_deg: float, local_angle_2_deg: float, from_ik: bool = false) -> void:
 	var global1 := local_angle_1_deg
 	var global2 := global1 + local_angle_2_deg
 
@@ -77,6 +92,41 @@ func _apply_fk(local_angle_1_deg: float, local_angle_2_deg: float) -> void:
 	# joint to its end joint, and position it at the segment midpoint.
 	_place_bone(_shoulder_mesh, Vector3.ZERO, elbow_pos)
 	_place_bone(_elbow_mesh, elbow_pos, hand_pos)
+
+	var mode_tag := "IK" if from_ik else "FK"
+	var err := Vector2(hand_pos.x, hand_pos.y).distance_to(Vector2(ik_target.x, ik_target.y))
+	if _readout_label != null:
+		_readout_label.text = (
+			"[%s] local=(%.2f, %.2f) deg  global=(%.1f, %.1f) deg\n" % [mode_tag, local_angle_1_deg, local_angle_2_deg, global1, global2]
+			+ "elbow=(%.3f, %.3f)  hand=(%.3f, %.3f)" % [elbow_pos.x, elbow_pos.y, hand_pos.x, hand_pos.y]
+		)
+	if not Engine.is_editor_hint():
+		print("[Arm %s] theta1=%.2f deg, theta2=%.2f deg | elbow=(%.3f, %.3f) | hand=(%.3f, %.3f) | global=(%.1f, %.1f) deg%s" % [
+			mode_tag, local_angle_1_deg, local_angle_2_deg,
+			elbow_pos.x, elbow_pos.y, hand_pos.x, hand_pos.y,
+			global1, global2,
+			(" | target_err=" + str(err) if from_ik else "")
+		])
+
+
+func _print_personal_three_bone_fk() -> void:
+	var lengths := [0.25, 0.28, 0.185]
+	var local_angles := [30.0, 60.0, -45.0]
+	var global_angle := 0.0
+	var pos := Vector2.ZERO
+	var joints: Array[Vector2] = [pos]
+	var globals: Array[float] = []
+	for i in range(lengths.size()):
+		global_angle += local_angles[i]
+		var r := deg_to_rad(global_angle)
+		pos += Vector2(lengths[i] * cos(r), lengths[i] * sin(r))
+		joints.append(pos)
+		globals.append(global_angle)
+	print("[Arm Lab2 3-Bone FK] elbow=(%.3f, %.3f) @ %.1f deg | wrist=(%.3f, %.3f) @ %.1f deg | tip=(%.3f, %.3f) @ %.1f deg" % [
+		joints[1].x, joints[1].y, globals[0],
+		joints[2].x, joints[2].y, globals[1],
+		joints[3].x, joints[3].y, globals[2]
+	])
 
 
 func _place_bone(mesh_instance: MeshInstance3D, from: Vector3, to: Vector3) -> void:
