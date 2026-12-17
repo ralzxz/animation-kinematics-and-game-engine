@@ -51,7 +51,7 @@ func _ready() -> void:
 	_label = Label3D.new()
 	_label.position = Vector3(0.0, 2.15, 0.0)
 	_label.font_size = 38
-	_label.pixel_size = 0.008
+	_label.pixel_size = 0.0052
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.outline_size = 6
 	_body.add_child(_label)

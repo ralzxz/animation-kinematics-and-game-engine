@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ede6yc2bwdvb"
+path="res://.godot/imported/jam-gadang.obj-3c827dc762ea1f7208eb052e87df661c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/jam-gadang.obj-3c827dc762ea1f7208eb052e87df661c.mesh"]
+
+source_file="res://assets/jam-gadang.obj"
+dest_files=["res://.godot/imported/jam-gadang.obj-3c827dc762ea1f7208eb052e87df661c.mesh", "res://.godot/imported/jam-gadang.obj-3c827dc762ea1f7208eb052e87df661c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

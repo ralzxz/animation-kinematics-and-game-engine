@@ -15,13 +15,13 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	_euler_cube = _make_cube(Vector3(-2, 1.5, 0), Color(0.9, 0.3, 0.2))
+	_euler_cube = _make_cube(Vector3(-1.25, 1.5, 0), Color(0.9, 0.3, 0.2))
 	# Match quaternion.py (Rz * Ry * Rx) so middle axis is Y (yaw), not Godot's default YXZ.
 	_euler_cube.rotation_order = EULER_ORDER_ZYX
-	_quat_cube = _make_cube(Vector3(2, 1.5, 0), Color(0.2, 0.7, 0.9))
+	_quat_cube = _make_cube(Vector3(1.25, 1.5, 0), Color(0.2, 0.7, 0.9))
 
-	_euler_label = _make_label(Vector3(-2, 2.75, 0), "Euler ZYX (yaw=90 LOCKED)\npitch - roll = 10 deg")
-	_quat_label = _make_label(Vector3(2, 2.75, 0), "Quaternion slerp\nsmooth 0 -> 120 deg")
+	_euler_label = _make_label(Vector3(-1.25, 2.65, 0), "Euler ZYX (yaw=90 LOCKED)\npitch - roll = 10 deg")
+	_quat_label = _make_label(Vector3(1.25, 2.65, 0), "Quaternion slerp\nsmooth 0 -> 120 deg")
 
 	if not Engine.is_editor_hint():
 		_print_gimbal_lock_verification()
@@ -43,7 +43,7 @@ func _make_label(pos: Vector3, initial_text: String) -> Label3D:
 	label.position = pos
 	label.text = initial_text
 	label.font_size = 38
-	label.pixel_size = 0.008
+	label.pixel_size = 0.0052
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.outline_size = 6
 	add_child(label)

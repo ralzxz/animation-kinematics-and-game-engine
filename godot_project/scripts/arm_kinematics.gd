@@ -39,7 +39,7 @@ func _ready() -> void:
 	_readout_label = Label3D.new()
 	_readout_label.position = Vector3(1.8, 4.4, 0.0)
 	_readout_label.font_size = 42
-	_readout_label.pixel_size = 0.008
+	_readout_label.pixel_size = 0.0052
 	_readout_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_readout_label.outline_size = 6
 	add_child(_readout_label)
