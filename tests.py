@@ -20,7 +20,9 @@ from quaternion import (
     quat_from_axis_angle, slerp, quat_to_axis_angle, gimbal_lock_demo,
     running_example_slerp, alternative_euler_gimbal_lock_demo,
 )
-from foot_slide_bug import foot_slide_at, diagnose
+from foot_slide_bug import (
+    foot_slide_at, diagnose, synced_speed, STRIDE_PER_CYCLE, CYCLE_RATE,
+)
 
 _checks = 0
 
@@ -142,6 +144,12 @@ def test_foot_slide_bug():
     print("[ok] foot-slide gap grows monotonically in the buggy case")
     global _checks
     _checks += 1
+
+    # Lab 2.2: formula check & zero gap at every sampled time step
+    check("Lab2 synced_speed formula default", synced_speed(), STRIDE_PER_CYCLE * CYCLE_RATE, tol=1e-9)
+    check("Lab2 synced_speed formula custom (0.8 * 1.5)", synced_speed(0.8, 1.5), 1.2, tol=1e-9)
+    for t, slide in diagnose(synced_speed()):
+        check(f"Lab2 fixed foot-slide at t={t:.0f}s", slide, 0.0, tol=1e-9)
 
 
 if __name__ == "__main__":
