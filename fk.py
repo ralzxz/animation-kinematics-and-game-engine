@@ -47,9 +47,24 @@ def running_example():
     return positions, angles
 
 
+def personal_arm_example():
+    """Lab 1 personal 2-bone right arm (Pose A - L-shape): upper arm 0.25 m
+    at 0.0 deg local, forearm 0.28 m at 90.0 deg local."""
+    bones = [Bone(0.25, 0.0), Bone(0.28, 90.0)]
+    positions, angles = forward_kinematics(bones)
+    return positions, angles
+
+
 if __name__ == "__main__":
     positions, angles = running_example()
     shoulder, elbow, hand = positions
     print(f"shoulder = ({shoulder[0]:.3f}, {shoulder[1]:.3f})")
     print(f"elbow    = ({elbow[0]:.3f}, {elbow[1]:.3f})   global angle = {angles[0]:.1f} deg")
     print(f"hand     = ({hand[0]:.3f}, {hand[1]:.3f})   global angle = {angles[1]:.1f} deg")
+
+    p_positions, p_angles = personal_arm_example()
+    p_shoulder, p_elbow, p_wrist = p_positions
+    print("\n-- Lab 1 personal right arm (Pose A: 0.25 m @ 0.0 deg, 0.28 m @ 90.0 deg) --")
+    print(f"shoulder = ({p_shoulder[0]:.3f}, {p_shoulder[1]:.3f}) m")
+    print(f"elbow    = ({p_elbow[0]:.3f}, {p_elbow[1]:.3f}) m   ({p_elbow[0]*100:.3f}, {p_elbow[1]*100:.3f}) cm   global angle = {p_angles[0]:.1f} deg")
+    print(f"wrist    = ({p_wrist[0]:.3f}, {p_wrist[1]:.3f}) m   ({p_wrist[0]*100:.3f}, {p_wrist[1]*100:.3f}) cm   global angle = {p_angles[1]:.1f} deg")

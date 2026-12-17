@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import math
 
-from fk import Bone, forward_kinematics, running_example as fk_running_example
+from fk import (
+    Bone, forward_kinematics, running_example as fk_running_example,
+    personal_arm_example as fk_personal_arm_example,
+)
 from ik import solve_two_bone_ik, UnreachableTarget, running_example as ik_running_example
 from spline import catmull_rom_point, sample_path, load_camera_path, running_example as spline_running_example
 from quaternion import (
@@ -39,6 +42,14 @@ def test_fk():
     check_point("E1 fk hand", hand, (2.598, 3.500))
     check("E1 fk elbow global angle", angles[0], 30.0)
     check("E1 fk hand global angle", angles[1], 90.0)
+
+    p_positions, p_angles = fk_personal_arm_example()
+    p_shoulder, p_elbow, p_wrist = p_positions
+    check_point("Lab1 personal fk shoulder", p_shoulder, (0.000, 0.000), tol=1e-9)
+    check_point("Lab1 personal fk elbow", p_elbow, (0.250, 0.000), tol=1e-9)
+    check_point("Lab1 personal fk wrist", p_wrist, (0.250, 0.280), tol=1e-9)
+    check("Lab1 personal fk elbow global angle", p_angles[0], 0.0, tol=1e-9)
+    check("Lab1 personal fk wrist global angle", p_angles[1], 90.0, tol=1e-9)
 
 
 def test_ik():
