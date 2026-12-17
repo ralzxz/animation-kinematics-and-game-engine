@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Pusaka3D Temple Tour"
 config/description="Module 4 reference project: FK/IK arm demo, Catmull-Rom camera fly-through of the Pusaka3D temple, and a walking figure used for the foot-slide diagnose-and-fix task."
 run/main_scene="res://scenes/Main.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.8", "Forward Plus")
 
 [rendering]
 
