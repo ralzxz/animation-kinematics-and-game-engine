@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/arm_kinematics.gd" id="1_arm"]
 [ext_resource type="Script" path="res://scripts/spline_camera.gd" id="2_path"]
 [ext_resource type="Script" path="res://scripts/foot_slide_demo.gd" id="3_walker"]
 [ext_resource type="Script" path="res://scripts/temple_blockout.gd" id="4_temple"]
 [ext_resource type="Script" path="res://scripts/gimbal_lock_demo.gd" id="5_gimbal"]
+[ext_resource type="Script" path="res://scripts/farmer_rig.gd" id="6_farmer_script"]
+[ext_resource type="PackedScene" path="res://assets/Farmer-by-Quaternius-7pn3R6hPvE.glb" id="7_farmer_glb"]
 
 [node name="Main" type="Node3D"]
 
@@ -54,3 +56,9 @@ script = ExtResource("4_temple")
 [node name="GimbalLockDemo" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.5)
 script = ExtResource("5_gimbal")
+
+[node name="FarmerRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 3.6)
+script = ExtResource("6_farmer_script")
+
+[node name="FarmerModel" parent="FarmerRig" instance=ExtResource("7_farmer_glb")]

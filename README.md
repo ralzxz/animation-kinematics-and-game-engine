@@ -165,3 +165,10 @@ on a host with no Godot binary and has not been opened in the editor).
 | Baseline `python tests.py` | **ALL CHECKS PASSED (40 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
 | Lab 1.3 `fk.py` & `python tests.py` (personal 2-bone right arm) | **ALL CHECKS PASSED (48 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
 | Lab 2.1–2.4 Python suite (`fk`, `ik`, `spline`, `quaternion`, `foot_slide_bug`) & `godot_project/` (`Arm`, `GimbalLockDemo` ZYX, `Walker` dynamic stride) | **ALL CHECKS PASSED (101 ok)**; Godot 4.8 opens & runs `Main.tscn` with 0 errors/warnings (editor GUI + headless verified) | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only), Godot 4.8-stable (win64) |
+| Lab 3.1 Rigged character asset (`FarmerRig` via `Farmer-by-Quaternius-7pn3R6hPvE.glb`) | **Imported & runs cleanly** (`Skeleton3D` 62 bones, `Torso idx=4`, `CharacterArmature\|Idle`, 0 errors/warnings) | 2026-12-17 | Godot 4.8-stable (win64) |
+
+## 3D Assets & Licenses
+
+| Asset | File in Project | Author / Source | License | Notes |
+|---|---|---|---|---|
+| **Farmer** (rigged humanoid character) | `godot_project/assets/Farmer-by-Quaternius-7pn3R6hPvE.glb` | **Quaternius** via [Poly Pizza](https://poly.pizza/m/7pn3R6hPvE) | **CC0 1.0 Universal (Public Domain)** | 62-bone `Skeleton3D` (`Hips`, `Abdomen`, `Torso`, `Chest`, `Neck`, `Head`, arms, legs) and 24 animations (`Idle`, `Walk`, `Run`, `Wave`, etc.). |
