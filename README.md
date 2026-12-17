@@ -148,3 +148,18 @@ on a host with no Godot binary and has not been opened in the editor).
 | `../../figures/make_figures_m4.py` | **run green** -- writes `m4_fig1_fk_ik_arm.pdf`, `m4_fig2_gimbal_lock.pdf`, `m4_fig3_spline_path.pdf` | 2026-09-06 | same |
 | `godot_project/` | **authored, not editor-verified on this host** (no Godot binary) | 2026-09-06 | Godot 4.2+ (target) |
 | `godot_project/` after the item-4 fixes | **runs with no errors or warnings** (headless, 300 frames); a headless check script confirms: `PathCamera` current, curve 41 points (8,3,0) → (−8,3,0), path camera faces the temple (dot 1.0000), footfall gap 0.62 m at t = 1.25 s (= 1.5·t − 1.0·t); the editor reopens `Main.tscn` with the `@tool` scripts and no errors. Not checked by eye in the windowed editor | 2026-09-29 | Godot 4.7.2 stable (win64) |
+
+## Student Toolchain & Local Verification
+
+### Toolchain
+
+- **OS:** Microsoft Windows 11 Home (10.0.26300, Build 26300, x64)
+- **Python:** Python 3.12.0 (`.venv`, standard library only for core from-scratch modules)
+- **Godot 4:** Godot 4.8-stable (win64) (`4.8.stable.official.6b1d9928d`)
+- **Date:** 2026-12-17
+
+### Local Verification Log
+
+| Item | Status | Date | Toolchain |
+|---|---|---|---|
+| Baseline `python tests.py` | **ALL CHECKS PASSED (40 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
