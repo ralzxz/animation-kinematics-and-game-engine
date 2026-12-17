@@ -5,6 +5,15 @@ extends Node3D
 ## Lab 3.2: Walks along the ground projection of CameraPath's Catmull-Rom
 ## spline using CharacterArmature|Walk and Quaternion.slerp() orientation,
 ## with [W] to toggle Walk <-> Idle.
+## Lab 3.3: Forced-orientation Euler YXZ (pitch=90 deg gimbal lock) vs
+## Quaternion slerp test on the heavy-rotation spine joint ("Torso", idx=4),
+## cycled via [T].
+
+enum TorsoTestMode {
+	TOUR,
+	EULER_LOCKED,
+	QUATERNION_SLERP,
+}
 
 @export var walk_animation: StringName = &"CharacterArmature|Walk"
 @export var idle_animation: StringName = &"CharacterArmature|Idle"
@@ -21,6 +30,11 @@ var _ground_curve: Curve3D
 var _path_length: float = 0.0
 var _distance: float = 0.0
 var _direction: float = 1.0
+
+var _torso_idx: int = -1
+var _torso_rest_rot: Quaternion = Quaternion.IDENTITY
+var _test_mode: TorsoTestMode = TorsoTestMode.TOUR
+var _test_t: float = 0.0
 
 
 func _ready() -> void:
@@ -47,11 +61,14 @@ func _ready() -> void:
 	_apply_animation()
 
 	if _skeleton != null:
-		var torso_idx := _skeleton.find_bone("Torso")
+		_torso_idx = _skeleton.find_bone("Torso")
+		if _torso_idx >= 0:
+			_torso_rest_rot = _skeleton.get_bone_rest(_torso_idx).basis.get_rotation_quaternion()
 		print("[FarmerRig] Skeleton3D loaded: bones=%d | Torso idx=%d | tour_len=%.2f m | anim=%s" % [
-			_skeleton.get_bone_count(), torso_idx, _path_length,
+			_skeleton.get_bone_count(), _torso_idx, _path_length,
 			str(walk_animation if is_walking else idle_animation)
 		])
+		_print_torso_euler_vs_quat_test()
 
 
 func _setup_animation_loop(anim_name: StringName) -> void:
@@ -98,6 +115,11 @@ func _sample_tangent(dist: float, dir_sign: float) -> Vector3:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+
+	if _test_mode != TorsoTestMode.TOUR:
+		_process_torso_test(delta)
+		return
+
 	if _ground_curve == null:
 		_build_ground_curve()
 	if not is_walking or _ground_curve == null or _path_length <= 0.0:
@@ -122,16 +144,74 @@ func _process(delta: float) -> void:
 	_update_label()
 
 
+func _process_torso_test(delta: float) -> void:
+	if _skeleton == null or _torso_idx < 0:
+		return
+	_test_t += delta
+	if _test_mode == TorsoTestMode.EULER_LOCKED:
+		var swing := 30.0 * sin(_test_t * 1.6)
+		var yaw_deg := 15.0 + swing
+		var roll_deg := swing  # yaw - roll = 15.0 deg constant -> gimbal lock
+		var b_euler := Basis.from_euler(
+			Vector3(deg_to_rad(90.0), deg_to_rad(yaw_deg), deg_to_rad(roll_deg)),
+			EULER_ORDER_YXZ
+		)
+		_skeleton.set_bone_pose_rotation(_torso_idx, _torso_rest_rot * b_euler.get_rotation_quaternion())
+		if _label != null:
+			_label.text = "Torso Euler YXZ (pitch=90 LOCKED) [T]\nyaw=%.1f roll=%.1f (yaw-roll=15.0, frozen)" % [yaw_deg, roll_deg]
+	elif _test_mode == TorsoTestMode.QUATERNION_SLERP:
+		var s := (sin(_test_t * 1.6) + 1.0) * 0.5
+		var q_bent := Quaternion(Vector3.UP, deg_to_rad(15.0)) * Quaternion(Vector3.RIGHT, deg_to_rad(90.0))
+		var q_left := Quaternion(Vector3.BACK, deg_to_rad(-35.0)) * q_bent
+		var q_right := Quaternion(Vector3.BACK, deg_to_rad(35.0)) * q_bent
+		var q_curr := q_left.slerp(q_right, s)
+		_skeleton.set_bone_pose_rotation(_torso_idx, _torso_rest_rot * q_curr)
+		if _label != null:
+			_label.text = "Torso Quaternion Slerp (pitch=90) [T]\ns=%.2f | lateral tilt=%.1f deg (smooth)" % [s, lerpf(-35.0, 35.0, s)]
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_W:
-		is_walking = not is_walking
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+
+	if event.keycode == KEY_W:
+		if _test_mode != TorsoTestMode.TOUR:
+			_set_test_mode(TorsoTestMode.TOUR)
+		else:
+			is_walking = not is_walking
+			_apply_animation()
+			_update_label()
+			print("[FarmerRig] Tour state: %s at s=%.2f/%.2f m" % [
+				"Walk" if is_walking else "Idle", _distance, _path_length
+			])
+	elif event.keycode == KEY_T:
+		var next_mode := ((_test_mode + 1) % 3) as TorsoTestMode
+		_set_test_mode(next_mode)
+
+
+func _set_test_mode(mode: TorsoTestMode) -> void:
+	_test_mode = mode
+	_test_t = 0.0
+	if _test_mode == TorsoTestMode.TOUR:
+		if _skeleton != null:
+			_skeleton.reset_bone_poses()
 		_apply_animation()
 		_update_label()
-		print("[FarmerRig] Tour state: %s at s=%.2f/%.2f m" % [
-			"Walk" if is_walking else "Idle", _distance, _path_length
-		])
+		print("[FarmerRig] Mode: TOUR (normal spline walk/idle)")
+	else:
+		if _anim_player != null:
+			_anim_player.stop()
+		if _skeleton != null:
+			_skeleton.reset_bone_poses()
+		_process_torso_test(0.0)
+		if _test_mode == TorsoTestMode.EULER_LOCKED:
+			print("[FarmerRig] Mode: TORSO EULER YXZ TEST (pitch=90 deg, yaw-roll=15 deg -> LOCKED)")
+			_print_torso_euler_vs_quat_test()
+		else:
+			print("[FarmerRig] Mode: TORSO QUATERNION SLERP TEST (pitch=90 deg, lateral roll -35..+35 deg -> FREE)")
+			_print_torso_euler_vs_quat_test()
 
 
 func _apply_animation() -> void:
@@ -143,10 +223,40 @@ func _apply_animation() -> void:
 
 
 func _update_label() -> void:
-	if _label == null:
+	if _label == null or _test_mode != TorsoTestMode.TOUR:
 		return
 	var state := "Walk" if is_walking else "Idle"
 	var ratio := (_distance / _path_length) if _path_length > 0.0 else 0.0
-	_label.text = "Farmer Tour (%s, CC0) [W]\ns=%.2f | pos=(%.1f, %.1f)" % [
+	_label.text = "Farmer Tour (%s, CC0) [W]/[T]\ns=%.2f | pos=(%.1f, %.1f)" % [
 		state, ratio, position.x, position.z
 	]
+
+
+func _print_torso_euler_vs_quat_test() -> void:
+	var b1 := Basis.from_euler(Vector3(deg_to_rad(90.0), deg_to_rad(30.0), deg_to_rad(15.0)), EULER_ORDER_YXZ)
+	var b2 := Basis.from_euler(Vector3(deg_to_rad(90.0), deg_to_rad(15.0), deg_to_rad(0.0)), EULER_ORDER_YXZ)
+	var b3 := Basis.from_euler(Vector3(deg_to_rad(90.0), deg_to_rad(0.0), deg_to_rad(-15.0)), EULER_ORDER_YXZ)
+	var d12 := _max_basis_diff(b1, b2)
+	var d13 := _max_basis_diff(b1, b3)
+
+	var q_bent := Quaternion(Vector3.UP, deg_to_rad(15.0)) * Quaternion(Vector3.RIGHT, deg_to_rad(90.0))
+	var q_left := Quaternion(Vector3.BACK, deg_to_rad(-35.0)) * q_bent
+	var q_right := Quaternion(Vector3.BACK, deg_to_rad(35.0)) * q_bent
+	var q_mid := q_left.slerp(q_right, 0.5)
+	var q_diff_mid := _max_basis_diff(Basis(q_left), Basis(q_mid))
+	var q_diff_full := _max_basis_diff(Basis(q_left), Basis(q_right))
+
+	print("[Torso Lab3.3 Euler YXZ @ pitch=90] max|B(90,30,15)-B(90,15,0)|=%s, max|B(90,30,15)-B(90,0,-15)|=%s (LOCKED ~0)" % [
+		str(d12), str(d13)
+	])
+	print("[Torso Lab3.3 Quaternion Slerp @ pitch=90] max|B(left)-B(mid)|=%.4f, max|B(left)-B(right)|=%.4f (smooth, 0 lock)" % [
+		q_diff_mid, q_diff_full
+	])
+
+
+func _max_basis_diff(a: Basis, b: Basis) -> float:
+	var m := 0.0
+	for i in range(3):
+		for j in range(3):
+			m = max(m, abs(a[i][j] - b[i][j]))
+	return m

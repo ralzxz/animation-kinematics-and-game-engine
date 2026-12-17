@@ -167,6 +167,7 @@ on a host with no Godot binary and has not been opened in the editor).
 | Lab 2.1–2.4 Python suite (`fk`, `ik`, `spline`, `quaternion`, `foot_slide_bug`) & `godot_project/` (`Arm`, `GimbalLockDemo` ZYX, `Walker` dynamic stride) | **ALL CHECKS PASSED (101 ok)**; Godot 4.8 opens & runs `Main.tscn` with 0 errors/warnings (editor GUI + headless verified) | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only), Godot 4.8-stable (win64) |
 | Lab 3.1 Rigged character asset (`FarmerRig` via `Farmer-by-Quaternius-7pn3R6hPvE.glb`) | **Imported & runs cleanly** (`Skeleton3D` 62 bones, `Torso idx=4`, `CharacterArmature\|Idle`, 0 errors/warnings) | 2026-12-17 | Godot 4.8-stable (win64) |
 | Lab 3.2 Interactive tour scene (`FarmerRig` spline walk + `JamGadang` Module 3 landmark) | **Assembled & runs cleanly** (`tour_len=24.86 m`, `Quaternion.slerp()` facing, `jam-gadang.obj` + `jam-gadang-tex.png` at `4.0x` scale, 0 errors/warnings) | 2026-12-17 | Godot 4.8-stable (win64) |
+| Lab 3.3 Spine (`Torso`) Euler-vs-Quaternion prediction & forced test (`[T]`) | **Confirmed numerically & visually** (Euler `YXZ` @ `pitch=90 deg`: diff `~1.1e-8..2.3e-8` locked; Quaternion `slerp`: diff `0.5736` / `1.1472` smooth) | 2026-12-17 | Godot 4.8-stable (win64) |
 
 ## 3D Assets & Licenses
 
@@ -181,4 +182,5 @@ on a host with no Godot binary and has not been opened in the editor).
 - `[Space]` -- Toggle `Arm` between FK (`30 deg, 60 deg`) and IK (`target = (4, 1)`)
 - `[F]` -- Toggle `Walker` between synced dynamic stride (`slide = 0.000 m`) and buggy constant speed (`1.5 m/s`)
 - `[W]` -- Toggle `FarmerRig` between `CharacterArmature|Walk` (along spline tour) and `CharacterArmature|Idle`
+- `[T]` -- Cycle `FarmerRig` spine (`Torso`, idx=4) test: `Tour` -> `Euler YXZ (pitch=90 deg LOCKED)` -> `Quaternion Slerp (pitch=90 deg, smooth lateral tilt)`
 - `[B]` -- Toggle center landmark between `Jam Gadang (Module 3)` and `TempleBlockout (Starter)`
