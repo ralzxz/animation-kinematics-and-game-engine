@@ -164,3 +164,4 @@ on a host with no Godot binary and has not been opened in the editor).
 |---|---|---|---|
 | Baseline `python tests.py` | **ALL CHECKS PASSED (40 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
 | Lab 1.3 `fk.py` & `python tests.py` (personal 2-bone right arm) | **ALL CHECKS PASSED (48 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
+| Lab 2.1–2.4 Python suite (`fk`, `ik`, `spline`, `quaternion`, `foot_slide_bug`) & `godot_project/` (`Arm`, `GimbalLockDemo` ZYX, `Walker` dynamic stride) | **ALL CHECKS PASSED (101 ok)**; Godot 4.8 opens & runs `Main.tscn` with 0 errors/warnings (editor GUI + headless verified) | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only), Godot 4.8-stable (win64) |

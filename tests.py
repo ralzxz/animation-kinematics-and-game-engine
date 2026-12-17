@@ -67,7 +67,7 @@ def test_fk():
     check_point("Lab2 3-bone fk shoulder", t_shoulder, (0.000, 0.000), tol=1e-9)
     check_point("Lab2 3-bone fk elbow", t_elbow, (0.21650635, 0.12500000), tol=1e-6)
     check_point("Lab2 3-bone fk wrist", t_wrist, (0.21650635, 0.40500000), tol=1e-6)
-    check_point("Lab2 3-bone fk fingertip", t_tip, (0.34732025, 0.53581390), tol=1e-6)
+    check_point("Lab2 3-bone fk fingertip", t_tip, (0.34732111, 0.53581475), tol=1e-6)
     check("Lab2 3-bone fk elbow global angle", t_angles[0], 30.0, tol=1e-9)
     check("Lab2 3-bone fk wrist global angle", t_angles[1], 90.0, tol=1e-9)
     check("Lab2 3-bone fk fingertip global angle", t_angles[2], 45.0, tol=1e-9)
