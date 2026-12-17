@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+out/
+
+# Godot 4
+godot_project/.godot/
+godot_project/.import/
+godot_project/export_credentials.cfg
+
+# Local / personal files
+docs/
+AGENTS.md
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
