@@ -10,7 +10,10 @@ from fk import (
     personal_arm_example as fk_personal_arm_example,
     personal_three_bone_example as fk_personal_three_bone_example,
 )
-from ik import solve_two_bone_ik, UnreachableTarget, running_example as ik_running_example
+from ik import (
+    solve_two_bone_ik, solve_two_bone_ik_both, UnreachableTarget,
+    running_example as ik_running_example,
+)
 from spline import (
     catmull_rom_point, sample_path, load_camera_path,
     running_example as spline_running_example,
@@ -22,6 +25,7 @@ from quaternion import (
 )
 from foot_slide_bug import (
     foot_slide_at, diagnose, synced_speed, STRIDE_PER_CYCLE, CYCLE_RATE,
+    simulate_dynamic_stride,
 )
 
 _checks = 0
@@ -85,6 +89,21 @@ def test_ik():
     print("[ok] unreachable target correctly raises UnreachableTarget")
     global _checks
     _checks += 1
+
+    # Lab 2.4 (Option A): elbow-up and elbow-down branches hit the same target.
+    (up_t1, up_t2), (dn_t1, dn_t2) = solve_two_bone_ik_both(3.0, 2.0, (4.0, 1.0))
+    check("Lab2.4 IK elbow-up theta1", up_t1, -13.18, tol=0.01)
+    check("Lab2.4 IK elbow-up theta2", up_t2, 70.53, tol=0.01)
+    check("Lab2.4 IK elbow-down theta1", dn_t1, 41.25, tol=0.01)
+    check("Lab2.4 IK elbow-down theta2", dn_t2, -70.53, tol=0.01)
+    dn_pos, _ = forward_kinematics([Bone(3.0, dn_t1), Bone(2.0, dn_t2)])
+    check_point("Lab2.4 IK elbow-down FK-of-solution", dn_pos[-1], (4.0, 1.0), tol=1e-9)
+
+    (p_up_t1, p_up_t2), (p_dn_t1, p_dn_t2) = solve_two_bone_ik_both(0.25, 0.28, (0.25, 0.28))
+    p_up_pos, _ = forward_kinematics([Bone(0.25, p_up_t1), Bone(0.28, p_up_t2)])
+    p_dn_pos, _ = forward_kinematics([Bone(0.25, p_dn_t1), Bone(0.28, p_dn_t2)])
+    check_point("Lab2.4 personal IK branch+ FK", p_up_pos[-1], (0.25, 0.28), tol=1e-9)
+    check_point("Lab2.4 personal IK branch- FK", p_dn_pos[-1], (0.25, 0.28), tol=1e-9)
 
 
 def test_spline():
@@ -150,6 +169,13 @@ def test_foot_slide_bug():
     check("Lab2 synced_speed formula custom (0.8 * 1.5)", synced_speed(0.8, 1.5), 1.2, tol=1e-9)
     for t, slide in diagnose(synced_speed()):
         check(f"Lab2 fixed foot-slide at t={t:.0f}s", slide, 0.0, tol=1e-9)
+
+    # Lab 2.4 (Option C): stride changes mid-walk (1.0 -> 1.6 m/cycle at t=2.5 s)
+    const_rows = simulate_dynamic_stride(use_dynamic_speed=False)
+    dyn_rows = simulate_dynamic_stride(use_dynamic_speed=True)
+    check("Lab2.4 constant speed slips once stride changes (t=5s)", const_rows[-1][4], -1.5, tol=1e-9)
+    for t, _, _, _, slide in dyn_rows:
+        check(f"Lab2.4 dynamic stride zero gap at t={t:.1f}s", slide, 0.0, tol=1e-9)
 
 
 if __name__ == "__main__":

@@ -56,6 +56,30 @@ def diagnose(scripted_speed: float, t_end: float = 5.0, dt: float = 1.0):
     return samples
 
 
+def dynamic_stride_at(t: float) -> float:
+    """Simulated animation-authored stride curve that changes mid-walk:
+    1.0 m/cycle for t < 2.5 s, then lengthens to 1.6 m/cycle for t >= 2.5 s."""
+    return 1.0 if t < 2.5 - 1e-9 else 1.6
+
+
+def simulate_dynamic_stride(use_dynamic_speed: bool, t_end: float = 5.0, dt: float = 0.5, rate: float = CYCLE_RATE):
+    """Integrate root vs animation-authored positions when stride changes mid-walk."""
+    steps = int(round(t_end / dt))
+    root_x = 0.0
+    anim_x = 0.0
+    rows = [(0.0, dynamic_stride_at(0.0), root_x, anim_x, 0.0)]
+    for i in range(steps):
+        t_start = i * dt
+        stride = dynamic_stride_at(t_start)
+        anim_speed = synced_speed(stride, rate)
+        root_speed = anim_speed if use_dynamic_speed else synced_speed(STRIDE_PER_CYCLE, rate)
+        root_x += root_speed * dt
+        anim_x += anim_speed * dt
+        t_curr = (i + 1) * dt
+        rows.append((t_curr, dynamic_stride_at(t_curr), root_x, anim_x, root_x - anim_x))
+    return rows
+
+
 if __name__ == "__main__":
     BUGGY_SPEED = 1.5   # scripted speed does not match the animation's own stride rate
     FIXED_SPEED = synced_speed()  # STRIDE_PER_CYCLE * CYCLE_RATE = 1.0 m/s: matches the animation exactly
@@ -78,3 +102,15 @@ if __name__ == "__main__":
     print(f"\nfoot-slide after 5 s: buggy = {buggy_final:.2f} m, fixed = {fixed_final:.2f} m")
     assert all(abs(slide) < 1e-9 for _, slide in fixed_samples), "fix should zero the foot-slide gap at every sample"
     assert abs(buggy_final) > 2.0, "buggy case should show a large, visible gap"
+
+    print("\n-- Lab 2.4 (Option C): stride changes mid-walk (1.0 m -> 1.6 m at t=2.5s) --")
+    print("  [constant speed = 1.0 m/s]")
+    const_rows = simulate_dynamic_stride(use_dynamic_speed=False)
+    for t, stride, rx, ax, slide in const_rows[::2]:
+        print(f"    t={t:.1f}s  stride={stride:.1f} m  root={rx:.2f} m  anim={ax:.2f} m  foot-slide={slide:+.2f} m")
+
+    print("  [dynamic speed = stride(t) * cycle_rate]")
+    dyn_rows = simulate_dynamic_stride(use_dynamic_speed=True)
+    for t, stride, rx, ax, slide in dyn_rows[::2]:
+        print(f"    t={t:.1f}s  stride={stride:.1f} m  root={rx:.2f} m  anim={ax:.2f} m  foot-slide={slide:+.2f} m")
+    assert all(abs(row[4]) < 1e-9 for row in dyn_rows), "dynamic speed should keep gap zero across stride change"

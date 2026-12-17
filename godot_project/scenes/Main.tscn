@@ -41,10 +41,12 @@ current = true
 [node name="Walker" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4.6)
 script = ExtResource("3_walker")
-scripted_speed = 1.5
+scripted_speed = 1.0
 stride_per_cycle = 1.0
+stride_after_midwalk = 1.6
 cycle_rate = 1.0
 loop_seconds = 8.0
+sync_to_stride_curve = true
 
 [node name="TempleBlockout" type="Node3D" parent="."]
 script = ExtResource("4_temple")
