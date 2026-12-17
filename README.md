@@ -168,6 +168,7 @@ on a host with no Godot binary and has not been opened in the editor).
 | Lab 3.1 Rigged character asset (`FarmerRig` via `Farmer-by-Quaternius-7pn3R6hPvE.glb`) | **Imported & runs cleanly** (`Skeleton3D` 62 bones, `Torso idx=4`, `CharacterArmature\|Idle`, 0 errors/warnings) | 2026-12-17 | Godot 4.8-stable (win64) |
 | Lab 3.2 Interactive tour scene (`FarmerRig` spline walk + `JamGadang` Module 3 landmark) | **Assembled & runs cleanly** (`tour_len=24.86 m`, `Quaternion.slerp()` facing, `jam-gadang.obj` + `jam-gadang-tex.png` at `4.0x` scale, 0 errors/warnings) | 2026-12-17 | Godot 4.8-stable (win64) |
 | Lab 3.3 Spine (`Torso`) Euler-vs-Quaternion prediction & forced test (`[T]`) | **Confirmed numerically & visually** (Euler `YXZ` @ `pitch=90 deg`: diff `~1.1e-8..2.3e-8` locked; Quaternion `slerp`: diff `0.5736` / `1.1472` smooth) | 2026-12-17 | Godot 4.8-stable (win64) |
+| Lab 3.4 HTML5 Web export (`web/`) | **Exported & HTTP-verified** (`gl_compatibility` WebGL2, single-threaded `thread_support=false`, `*.json` packed, `index.wasm` 30.5 MB + `index.pck` 1.14 MB, HTTP 200) | 2026-12-17 | Godot 4.8-stable (win64) |
 
 ## 3D Assets & Licenses
 
@@ -184,3 +185,9 @@ on a host with no Godot binary and has not been opened in the editor).
 - `[W]` -- Toggle `FarmerRig` between `CharacterArmature|Walk` (along spline tour) and `CharacterArmature|Idle`
 - `[T]` -- Cycle `FarmerRig` spine (`Torso`, idx=4) test: `Tour` -> `Euler YXZ (pitch=90 deg LOCKED)` -> `Quaternion Slerp (pitch=90 deg, smooth lateral tilt)`
 - `[B]` -- Toggle center landmark between `Jam Gadang (Module 3)` and `TempleBlockout (Starter)`
+
+## Web Export (`web/`)
+
+- Exported from `godot_project/export_presets.cfg` (`Web` preset, `gl_compatibility`, `variant/thread_support=false`, `include_filter="*.json"` so `res://data/camera_path.json` is packed).
+- Run locally: `python -m http.server 8000 --directory web` and open `http://localhost:8000/`.
+- Ready for static hosting (Vercel / Netlify / GitHub Pages with publish directory `web`).
