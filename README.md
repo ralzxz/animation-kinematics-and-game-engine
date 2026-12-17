@@ -163,3 +163,4 @@ on a host with no Godot binary and has not been opened in the editor).
 | Item | Status | Date | Toolchain |
 |---|---|---|---|
 | Baseline `python tests.py` | **ALL CHECKS PASSED (40 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
+| Lab 1.3 `fk.py` & `python tests.py` (personal 2-bone right arm) | **ALL CHECKS PASSED (48 ok)** | 2026-12-17 | Windows 11 Home (Build 26300), Python 3.12.0 (`.venv`, stdlib only) |
