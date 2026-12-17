@@ -55,6 +55,14 @@ def personal_arm_example():
     return positions, angles
 
 
+def personal_three_bone_example():
+    """Lab 2 personal 3-bone right arm (shoulder -> elbow -> wrist -> middle
+    fingertip): lengths 0.25 m, 0.28 m, 0.185 m; local angles 30, 60, -45 deg."""
+    bones = [Bone(0.25, 30.0), Bone(0.28, 60.0), Bone(0.185, -45.0)]
+    positions, angles = forward_kinematics(bones)
+    return positions, angles
+
+
 if __name__ == "__main__":
     positions, angles = running_example()
     shoulder, elbow, hand = positions
@@ -68,3 +76,11 @@ if __name__ == "__main__":
     print(f"shoulder = ({p_shoulder[0]:.3f}, {p_shoulder[1]:.3f}) m")
     print(f"elbow    = ({p_elbow[0]:.3f}, {p_elbow[1]:.3f}) m   ({p_elbow[0]*100:.3f}, {p_elbow[1]*100:.3f}) cm   global angle = {p_angles[0]:.1f} deg")
     print(f"wrist    = ({p_wrist[0]:.3f}, {p_wrist[1]:.3f}) m   ({p_wrist[0]*100:.3f}, {p_wrist[1]*100:.3f}) cm   global angle = {p_angles[1]:.1f} deg")
+
+    t_positions, t_angles = personal_three_bone_example()
+    t_shoulder, t_elbow, t_wrist, t_tip = t_positions
+    print("\n-- Lab 2 personal 3-bone right arm (0.25 m @ 30 deg, 0.28 m @ 60 deg, 0.185 m @ -45 deg) --")
+    print(f"shoulder = ({t_shoulder[0]:.3f}, {t_shoulder[1]:.3f}) m")
+    print(f"elbow    = ({t_elbow[0]:.3f}, {t_elbow[1]:.3f}) m   ({t_elbow[0]*100:.3f}, {t_elbow[1]*100:.3f}) cm   global angle = {t_angles[0]:.1f} deg")
+    print(f"wrist    = ({t_wrist[0]:.3f}, {t_wrist[1]:.3f}) m   ({t_wrist[0]*100:.3f}, {t_wrist[1]*100:.3f}) cm   global angle = {t_angles[1]:.1f} deg")
+    print(f"fingertip= ({t_tip[0]:.3f}, {t_tip[1]:.3f}) m   ({t_tip[0]*100:.3f}, {t_tip[1]*100:.3f}) cm   global angle = {t_angles[2]:.1f} deg")

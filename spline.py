@@ -74,6 +74,12 @@ def running_example():
     return catmull_rom_point(p0, p1, p2, p3, 0.5)
 
 
+def personal_spline_example(samples_per_segment: int = 4):
+    """Lab 2 custom 4-control-point Catmull-Rom path (outside camera_path.json)."""
+    cps = [(0.0, 0.0), (1.5, 3.0), (4.5, 3.0), (6.0, 0.0)]
+    return cps, sample_path(cps, samples_per_segment=samples_per_segment)
+
+
 if __name__ == "__main__":
     q = running_example()
     print(f"q(0.5) on segment P1->P2 = ({q[0]:.3f}, {q[1]:.3f})")
@@ -83,3 +89,8 @@ if __name__ == "__main__":
     print(f"camera_path.json: {len(cps)} control points -> {len(path)} sampled points")
     print(f"path start = ({path[0][0]:.3f}, {path[0][1]:.3f}, {path[0][2]:.3f})")
     print(f"path end   = ({path[-1][0]:.3f}, {path[-1][1]:.3f}, {path[-1][2]:.3f})")
+
+    p_cps, p_path = personal_spline_example(samples_per_segment=4)
+    print(f"\n-- Lab 2 custom spline: {len(p_cps)} control points -> {len(p_path)} sampled points --")
+    for idx, pt in enumerate(p_path):
+        print(f"  sample[{idx:2d}] = ({pt[0]:.3f}, {pt[1]:.3f})")

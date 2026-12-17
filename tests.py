@@ -8,12 +8,17 @@ import math
 from fk import (
     Bone, forward_kinematics, running_example as fk_running_example,
     personal_arm_example as fk_personal_arm_example,
+    personal_three_bone_example as fk_personal_three_bone_example,
 )
 from ik import solve_two_bone_ik, UnreachableTarget, running_example as ik_running_example
-from spline import catmull_rom_point, sample_path, load_camera_path, running_example as spline_running_example
+from spline import (
+    catmull_rom_point, sample_path, load_camera_path,
+    running_example as spline_running_example,
+    personal_spline_example as spline_personal_example,
+)
 from quaternion import (
     quat_from_axis_angle, slerp, quat_to_axis_angle, gimbal_lock_demo,
-    running_example_slerp,
+    running_example_slerp, alternative_euler_gimbal_lock_demo,
 )
 from foot_slide_bug import foot_slide_at, diagnose
 
@@ -51,6 +56,16 @@ def test_fk():
     check("Lab1 personal fk elbow global angle", p_angles[0], 0.0, tol=1e-9)
     check("Lab1 personal fk wrist global angle", p_angles[1], 90.0, tol=1e-9)
 
+    t_positions, t_angles = fk_personal_three_bone_example()
+    t_shoulder, t_elbow, t_wrist, t_tip = t_positions
+    check_point("Lab2 3-bone fk shoulder", t_shoulder, (0.000, 0.000), tol=1e-9)
+    check_point("Lab2 3-bone fk elbow", t_elbow, (0.21650635, 0.12500000), tol=1e-6)
+    check_point("Lab2 3-bone fk wrist", t_wrist, (0.21650635, 0.40500000), tol=1e-6)
+    check_point("Lab2 3-bone fk fingertip", t_tip, (0.34732025, 0.53581390), tol=1e-6)
+    check("Lab2 3-bone fk elbow global angle", t_angles[0], 30.0, tol=1e-9)
+    check("Lab2 3-bone fk wrist global angle", t_angles[1], 90.0, tol=1e-9)
+    check("Lab2 3-bone fk fingertip global angle", t_angles[2], 45.0, tol=1e-9)
+
 
 def test_ik():
     theta1, theta2, hand, target = ik_running_example()
@@ -80,6 +95,13 @@ def test_spline():
     check_point("camera path starts at first control point", path[0], cps[0], tol=1e-9)
     check_point("camera path ends at last control point", path[-1], cps[-1], tol=1e-9)
 
+    p_cps, p_path = spline_personal_example(samples_per_segment=4)
+    check("Lab2 custom spline control point count", len(p_cps), 4)
+    check("Lab2 custom spline sampled point count", len(p_path), 13)
+    check_point("Lab2 custom spline start", p_path[0], p_cps[0], tol=1e-9)
+    check_point("Lab2 custom spline midpoint", p_path[6], (3.000, 3.375), tol=1e-9)
+    check_point("Lab2 custom spline end", p_path[-1], p_cps[-1], tol=1e-9)
+
 
 def test_quaternion():
     q = running_example_slerp()
@@ -96,6 +118,16 @@ def test_quaternion():
     d12, d13 = gimbal_lock_demo()
     check("gimbal lock: pitch/roll trade-off invisible (pair 1)", d12, 0.0, tol=1e-9)
     check("gimbal lock: pitch/roll trade-off invisible (pair 2)", d13, 0.0, tol=1e-9)
+
+    alt = alternative_euler_gimbal_lock_demo()
+    check("Lab2 RxRzRy locks at roll=90 (pair 1)", alt["xzy_at_roll90_12"], 0.0, tol=1e-9)
+    check("Lab2 RxRzRy locks at roll=90 (pair 2)", alt["xzy_at_roll90_13"], 0.0, tol=1e-9)
+    assert alt["xyz_at_roll90_12"] > 0.05, "RzRyRx must NOT lock at roll=90"
+    print(f"[ok] Lab2 RzRyRx does NOT lock at roll=90: diff={alt['xyz_at_roll90_12']:.4f}")
+    assert alt["xzy_at_yaw90_12"] > 0.05, "RxRzRy must NOT lock at yaw=90"
+    print(f"[ok] Lab2 RxRzRy does NOT lock at yaw=90: diff={alt['xzy_at_yaw90_12']:.4f}")
+    global _checks
+    _checks += 2
 
 
 def test_foot_slide_bug():
